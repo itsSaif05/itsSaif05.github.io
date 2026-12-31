@@ -57,10 +57,11 @@ li{margin:16px 0;overflow-wrap:anywhere}
 <script>
 const $=id=>document.getElementById(id);
 // Add your games and apps here. One per line: {name:'Name', link:'folder or URL'},
-const GAMES=[
+const GAMES=[{name:'Snake Game', link:'games/snake/'},
   // {name:'My Game', link:'games/my-game/'},
 ];
-const APPS=[
+const APPS=[{name:'Calculator', link:'apps/calculator.apk'},
+];
   // {name:'My App', link:'apps/my-app.apk'},
 ];
 $('menu').onclick=()=>$('nav').classList.add('open');
