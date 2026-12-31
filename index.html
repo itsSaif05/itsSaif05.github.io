@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Md Saif</title>
-<meta name="claude:search" content="Md Saif’s personal mobile web app with a glowing blue swirl background, a search bar and a side menu for games, apps and saved items.">
+<meta name="claude:search" content="Md Saif’s personal mobile web app with a glowing blue swirl background, a search bar and a side menu for apps and contact details.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700&display=swap">
 <style>
 :root{color-scheme:dark;--deep:#06143a;--blue:#0d3b8c;--sky:#8fd8ff;--text:#eef8ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -43,27 +43,19 @@ li{margin:16px 0;overflow-wrap:anywhere}
  <header><button class="icon" id="menu" aria-label="Menu">☰</button><h1>Md Saif</h1></header>
  <form id="search" role="search"><input id="q" placeholder="Typing…" aria-label="Search"><button class="go">🔍 Search</button></form>
  <div id="out" aria-live="polite"></div>
- <h2 id="hello"></h2><p>Welcome to my website. Explore my games and apps.</p>
- <div class="quick"><button class="solid" data-p="game">Games</button><button class="solid" data-p="apps">Apps</button></div>
+ <h2 id="hello"></h2><p>Welcome to my website. Explore my apps.</p>
+ <div class="quick"><button class="solid" data-p="apps">Apps</button></div>
 </main>
 <nav id="nav">
  <button class="icon" id="close" aria-label="Close menu">✕</button>
  <button class="item" data-p="saif"><b>Saif</b></button>
- <button class="item" data-p="game">Game</button>
  <button class="item" data-p="apps">Apps</button>
  <button class="item" data-p="contact">Contact</button>
 </nav>
 <dialog id="win"><h2 id="title"></h2><div id="body"></div><button class="solid" id="done">Close</button></dialog>
 <script>
 const $=id=>document.getElementById(id);
-// Add your games and apps here. One per line: {name:'Name', link:'folder or URL'},
-const GAMES=[{name:'Snake Game', link:'games/snake/'},
-  // {name:'My Game', link:'games/my-game/'},
-];
-const APPS=[{name:'Calculator', link:'apps/calculator.apk'},
-];
-  // {name:'My App', link:'apps/my-app.apk'},
-];
+// Apps are listed automatically from the apps folder.
 $('menu').onclick=()=>$('nav').classList.add('open');
 $('close').onclick=()=>$('nav').classList.remove('open');
 $('done').onclick=()=>$('win').close();
@@ -74,8 +66,10 @@ const hr=new Date().getHours();$('hello').textContent=hr<12?'Good morning':hr<17
 const pages={
  contact(b){if(!EMAIL){b.append(el('p','Contact details coming soon.'));return}const a=el('a',EMAIL);a.href='mailto:'+EMAIL;b.append(a)},
  saif(b){b.append(el('p','Hi, I’m Md Saif. Welcome to my personal website.'))},
- game(b){show(b,GAMES,'Games coming soon.')},
- apps(b){show(b,APPS,'Apps coming soon.')}
+ async apps(b){const m=el('p','Loading…');b.append(m);
+  try{const r=await fetch('https://api.github.com/repos/itsSaif05/itsSaif05.github.io/contents/apps');if(!r.ok)throw 0;
+   const d=(await r.json()).filter(f=>f.name.toLowerCase().endsWith('.apk')).map(f=>({name:f.name.slice(0,-4).replace(/[-_]+/g,' '),link:'apps/'+encodeURIComponent(f.name)}));
+   m.remove();show(b,d,'Apps coming soon.')}catch(e){m.textContent='Could not load apps. Please try again later.'}}
 };
 document.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{$('nav').classList.remove('open');$('title').textContent=x.textContent;$('body').replaceChildren();pages[x.dataset.p]($('body'));$('win').showModal()});
 $('search').onsubmit=e=>{e.preventDefault();const v=$('q').value.trim();if(!v)return;location.href='https://www.google.com/search?q='+encodeURIComponent(v)};
